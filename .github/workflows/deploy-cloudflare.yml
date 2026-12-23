@@ -38,14 +38,12 @@ jobs:
       - name: Build for Cloudflare Workers (OpenNext)
         run: npm run cf:build
 
-      - name: Configure PASSWORD secret and deploy to workers.dev
+      - name: Deploy public-mode Worker to workers.dev
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          LIBRETV_PASSWORD: ${{ secrets.LIBRETV_PASSWORD }}
         run: |
           : "${CLOUDFLARE_API_TOKEN:?缺少 GitHub Secret: CLOUDFLARE_API_TOKEN}"
           : "${CLOUDFLARE_ACCOUNT_ID:?缺少 GitHub Secret: CLOUDFLARE_ACCOUNT_ID}"
-          : "${LIBRETV_PASSWORD:?缺少 GitHub Secret: LIBRETV_PASSWORD}"
-          printf '%s' "$LIBRETV_PASSWORD" | npx wrangler secret put PASSWORD
+          npx wrangler secret delete PASSWORD || true
           npx wrangler deploy

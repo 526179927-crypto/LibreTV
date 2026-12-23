@@ -20,6 +20,11 @@ export function isPasswordConfigured(): boolean {
   return getPassword().length > 0;
 }
 
+/** 公开模式：显式设置 LIBRETV_PUBLIC=1 时免密码访问（仅部署者主动启用时生效） */
+export function isPublicMode(): boolean {
+  return process.env.LIBRETV_PUBLIC === '1';
+}
+
 function getSecret(): string {
   if (process.env.PROXY_SECRET) return process.env.PROXY_SECRET;
   return crypto.createHash('sha256').update(getPassword() + ':libretv::session-salt').digest('hex');
