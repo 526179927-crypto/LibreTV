@@ -9,6 +9,7 @@ import { HistoryPanel } from './history-panel';
 import { requestShowDownloadManager } from './download-manager';
 import { Icon, type IconName } from './icon';
 import { SearchHistoryDropdown, useSearchHistory } from './search-history';
+import { CHANNEL_NAV } from '@/lib/channels';
 import { cn } from '@/lib/utils';
 
 /** 顶部导航：Logo、搜索框（首页外）、历史、设置 */
@@ -143,6 +144,31 @@ export function Header({ showSearch = false }: { showSearch?: boolean }) {
             </IconButton>
           </div>
         </div>
+
+        {/* 第二行频道导航：桌面横排，iPhone 竖屏横向滑动不换行，选中项底部高亮 */}
+        <nav aria-label="频道导航" className="border-t border-line/70">
+          <div className="max-w-6xl mx-auto px-2 sm:px-4">
+            <div className="channel-scroll flex items-center gap-0.5 overflow-x-auto">
+              {CHANNEL_NAV.map((ch) => {
+                const active = pathname === ch.href;
+                return (
+                  <Link
+                    key={ch.key}
+                    href={ch.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={cn(
+                      'relative shrink-0 px-3 sm:px-4 py-2.5 text-sm font-medium transition-colors whitespace-nowrap',
+                      active ? 'text-accent' : 'text-muted hover:text-content'
+                    )}
+                  >
+                    {ch.label}
+                    {active && <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-accent" />}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </nav>
 
         {/* 手机折叠菜单：链接 + 次要操作；点任一项后自动收起 */}
         {menuOpen && (

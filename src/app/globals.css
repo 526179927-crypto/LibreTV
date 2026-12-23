@@ -118,6 +118,14 @@ body {
   .scrollbar-thin::-webkit-scrollbar-thumb {
     @apply bg-line rounded-full;
   }
+  /* 频道横向导航条：隐藏滚动条，保留滑动手势 */
+  .channel-scroll {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .channel-scroll::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* 行数截断 */

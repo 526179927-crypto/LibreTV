@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { guardRequest } from '@/lib/api-guard';
-import { fetchDoubanRecommend } from '@/lib/douban';
+import { fetchDoubanRecommend, isDoubanSort } from '@/lib/douban';
+import type { DoubanSort } from '@/lib/types';
 
 export const runtime = 'nodejs';
 
@@ -14,9 +15,11 @@ export async function GET(req: Request) {
   const tag = (url.searchParams.get('tag') || '热门').slice(0, 20);
   const pageStart = Math.max(0, parseInt(url.searchParams.get('pageStart') || '0', 10) || 0);
   const pageSize = Math.min(50, Math.max(1, parseInt(url.searchParams.get('pageSize') || '25', 10) || 25));
+  const rawSort = url.searchParams.get('sort');
+  const sort: DoubanSort = isDoubanSort(rawSort) ? rawSort : 'recommend';
 
   try {
-    const items = await fetchDoubanRecommend(type, tag, pageStart, pageSize);
+    const items = await fetchDoubanRecommend(type, tag, pageStart, pageSize, sort);
     return NextResponse.json({ items });
   } catch (err) {
     return NextResponse.json(

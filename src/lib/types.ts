@@ -45,6 +45,9 @@ export interface VideoDetail {
   videoInfo: VideoInfo;
 }
 
+/** 豆瓣推荐排序方式：推荐 / 最新 / 高分（对应豆瓣原生 sort 参数） */
+export type DoubanSort = 'recommend' | 'time' | 'rank';
+
 export interface DoubanItem {
   id: string;
   title: string;

@@ -1,4 +1,4 @@
-import type { DoubanItem } from './types';
+import type { DoubanItem, DoubanSort } from './types';
 import { fetchUpstream, getCache, setCache } from './fetch-utils';
 
 /**
@@ -26,17 +26,22 @@ function fallbackProxies(): string[] {
   return proxies;
 }
 
+export function isDoubanSort(value: string | null): value is DoubanSort {
+  return value === 'recommend' || value === 'time' || value === 'rank';
+}
+
 export async function fetchDoubanRecommend(
   type: 'movie' | 'tv',
   tag: string,
   pageStart: number,
-  pageSize: number
+  pageSize: number,
+  sort: DoubanSort = 'recommend'
 ): Promise<DoubanItem[]> {
-  const cacheKey = `douban:${type}:${tag}:${pageStart}:${pageSize}`;
+  const cacheKey = `douban:${type}:${tag}:${sort}:${pageStart}:${pageSize}`;
   const cached = getCache<DoubanItem[]>(cacheKey);
   if (cached) return cached;
 
-  const target = `${DOUBAN_API}?type=${type}&tag=${encodeURIComponent(tag)}&sort=recommend&page_limit=${pageSize}&page_start=${pageStart}`;
+  const target = `${DOUBAN_API}?type=${type}&tag=${encodeURIComponent(tag)}&sort=${sort}&page_limit=${pageSize}&page_start=${pageStart}`;
 
   let raw: DoubanRawSubject[] | undefined;
 
