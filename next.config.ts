@@ -22,6 +22,21 @@ const nextConfig: NextConfig = {
   env: { APP_VERSION: readAppVersion() },
   // 采集站/豆瓣等上游地址在运行时由用户配置，构建期无法枚举，关闭图片优化改用 <img>
   images: { unoptimized: true },
+  // 仅在 Cloudflare Workers 构建（CF_WORKERS_BUILD=1）下替换 Node 专用 undici：
+  // 其 llhttp WASM 在 workerd 中无法编译，详见 cloudflare/undici-workerd-stub.mjs。
+  // 普通 next build / Docker 构建不设置该变量，行为与官方完全一致。
+  ...(process.env.CF_WORKERS_BUILD === '1'
+    ? {
+        webpack(config: { resolve?: { alias?: Record<string, unknown> } }) {
+          config.resolve = config.resolve || {};
+          config.resolve.alias = {
+            ...config.resolve.alias,
+            undici$: path.join(process.cwd(), 'cloudflare/undici-workerd-stub.mjs'),
+          };
+          return config;
+        },
+      }
+    : {}),
 };
 
 export default nextConfig;
