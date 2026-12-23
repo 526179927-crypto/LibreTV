@@ -1,6 +1,6 @@
 'use client';
 
-import type { SearchResponse, SearchStreamEvent, SourceSearchOutcome, VideoDetail, DoubanResponse, DoubanSort, BangumiCalendarResponse, AuthStatusResponse, SourceConfig, SearchResultItem, LivePlaylistResponse, LiveEpgResponse, SourceListPayload, QualityProbeItem, QualityProbeResult } from './types';
+import type { SearchResponse, SearchStreamEvent, SourceSearchOutcome, VideoDetail, DoubanResponse, DoubanSort, BangumiCalendarResponse, AuthStatusResponse, SourceConfig, SearchResultItem, LivePlaylistResponse, LiveEpgResponse, SourceListPayload, QualityProbeItem, QualityProbeResult, SourceCapabilities, BrowsePage } from './types';
 
 /**
  * 客户端 API 封装。401 时触发全局事件打开登录框，
@@ -241,6 +241,28 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ url }),
     }),
+
+  /** 数据源能力探测：分类目录/观测分类/仅搜索/已失效 + 响应速度 + 分页支持 */
+  sourceCapabilities: (source: SourceConfig, signal?: AbortSignal) =>
+    request<SourceCapabilities>('/api/source/capabilities', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ source }),
+      signal,
+    }),
+
+  /** 按分类分页浏览单个源的影片（typeId 空表示全部列表） */
+  sourceBrowse: (
+    source: SourceConfig,
+    opts: { typeId?: string; page?: number; pageSize?: number },
+    signal?: AbortSignal
+  ) => {
+    const sp = new URLSearchParams({ source: JSON.stringify(source) });
+    if (opts.typeId) sp.set('typeId', opts.typeId);
+    sp.set('pg', String(opts.page ?? 1));
+    sp.set('pagesize', String(opts.pageSize ?? 20));
+    return request<BrowsePage>(`/api/source/browse?${sp.toString()}`, { signal });
+  },
 
   /** 拉取远程数据源订阅（自动识别 LibreTV-SourceList JSON 与 TVBOX 配置 JSON） */
   fetchSourceList: (url: string) => {

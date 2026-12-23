@@ -45,6 +45,44 @@ export interface VideoDetail {
   videoInfo: VideoInfo;
 }
 
+/** 数据源分类浏览能力等级：完整分类目录 / 仅观测到的分类 / 仅搜索 / 已失效 */
+export type SourceBrowseLevel = 'full' | 'observed' | 'search-only' | 'down';
+
+/** 源真实返回的分类（不硬编码；full 来自 class 目录，observed 来自列表条目） */
+export interface SourceCategory {
+  id: string;
+  name: string;
+}
+
+export interface SourceCapabilities {
+  ok: boolean;
+  /** 本次探测总耗时（毫秒），用于前端展示响应速度 */
+  ms: number;
+  level: SourceBrowseLevel;
+  categories: SourceCategory[];
+  /** 是否支持分页（pagecount/total 表明不止一页） */
+  pagination: boolean;
+  error?: string;
+}
+
+/** 分类浏览单条影片（字段仅在源真实提供时存在） */
+export interface BrowseItem {
+  vodId: string;
+  name: string;
+  pic?: string;
+  year?: string;
+  typeName?: string;
+  remarks?: string;
+  description?: string;
+}
+
+export interface BrowsePage {
+  items: BrowseItem[];
+  page: number;
+  pagecount: number;
+  total: number;
+}
+
 /** 豆瓣推荐排序方式：推荐 / 最新 / 高分（对应豆瓣原生 sort 参数） */
 export type DoubanSort = 'recommend' | 'time' | 'rank';
 

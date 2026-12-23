@@ -5,12 +5,13 @@ export const CHANNEL_NAV = [
   { key: 'tv', label: '电视剧', href: '/channel/tv' },
   { key: 'anime', label: '动漫', href: '/channel/anime' },
   { key: 'variety', label: '综艺', href: '/channel/variety' },
+  { key: 'sources', label: '数据源', href: '/sources' },
   { key: 'live', label: '直播', href: '/live' },
 ] as const;
 
 export type ChannelKey = (typeof CHANNEL_NAV)[number]['key'];
 
-/** 四个静态频道页的参数白名单（直播直接复用 /live，无新增页面） */
+/** 四个静态频道页的参数白名单（直播直接复用 /live，数据源浏览另建页面） */
 export const CHANNEL_CATEGORIES = ['movie', 'tv', 'anime', 'variety'] as const;
 export type ChannelCategory = (typeof CHANNEL_CATEGORIES)[number];
 
