@@ -95,6 +95,22 @@ describe('parseBrowseList', () => {
     });
     expect(parseBrowseList(undefined, 3).pagecount).toBe(3);
   });
+
+  it('简介解码 HTML 实体（含双重编码）并截断', () => {
+    const long = 'x'.repeat(120);
+    const page = parseBrowseList(
+      {
+        list: [
+          { vod_id: '1', vod_name: 'A', vod_blurb: '&nbsp;前&nbsp;后' },
+          { vod_id: '2', vod_name: 'B', vod_blurb: `<p>${long}</p>` },
+        ],
+      },
+      1
+    );
+    expect(page.items[0].description).toBe('前 后');
+    expect(page.items[1].description).toHaveLength(81); // 80 字 + 省略号
+    expect(page.items[1].description?.endsWith('…')).toBe(true);
+  });
 });
 
 describe('build*Url', () => {

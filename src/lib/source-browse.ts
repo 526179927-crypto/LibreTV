@@ -8,13 +8,24 @@ import type { BrowseItem, BrowsePage, SourceCategory } from './types';
 const MAX_CATEGORIES = 40;
 const MAX_DESCRIPTION = 80;
 
-/** 去掉 HTML 标签并压缩空白（简介字段常为 HTML） */
+/** 解码常见 HTML 实体（部分源简介为双重编码，最多解两轮） */
+function decodeEntities(text: string): string {
+  let out = text;
+  for (let i = 0; i < 2; i++) {
+    out = out
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>')
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&amp;/gi, '&');
+  }
+  return out;
+}
+
+/** 去掉 HTML 标签与实体并压缩空白（简介字段常为 HTML） */
 function stripHtml(text: string): string {
-  return text
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/ /g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return decodeEntities(text.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
 }
 
 function truncate(text: string, max: number): string {
